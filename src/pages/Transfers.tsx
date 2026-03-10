@@ -4,16 +4,20 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const IBAN_REGEX = /^[A-Z]{2}\d{2}[\s]?[\dA-Z]{4}([\s]?[\dA-Z]{4}){2,7}([\s]?[\dA-Z]{1,4})?$/;
 
 const Transfers = () => {
   const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
+  const [ibanTouched, setIbanTouched] = useState(false);
 
   const emailError = emailTouched && form.email.length > 0 && !EMAIL_REGEX.test(form.email);
   const emailValid = EMAIL_REGEX.test(form.email);
-  const formValid = !!form.beneficiary && !!form.iban && !!form.amount && emailValid;
+  const ibanError = ibanTouched && form.iban.length > 0 && !IBAN_REGEX.test(form.iban.toUpperCase());
+  const ibanValid = IBAN_REGEX.test(form.iban.toUpperCase());
+  const formValid = !!form.beneficiary && ibanValid && !!form.amount && emailValid;
 
   const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -81,7 +85,7 @@ const Transfers = () => {
           {form.amount} € vers {form.beneficiary}
         </p>
         <button
-          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" }); setEmailTouched(false); }}
+          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" }); setEmailTouched(false); setIbanTouched(false); }}
           className="mt-6 rounded-lg border border-primary/30 bg-secondary px-6 py-2.5 text-sm font-medium text-primary transition-all hover:bg-primary/10"
         >
           Nouveau transfert
@@ -112,10 +116,10 @@ const Transfers = () => {
               type={type}
               value={form[field as keyof typeof form]}
               onChange={(e) => update(field, e.target.value)}
-              onBlur={() => { if (field === "email") setEmailTouched(true); }}
+              onBlur={() => { if (field === "email") setEmailTouched(true); if (field === "iban") setIbanTouched(true); }}
               placeholder={placeholder}
               className={`w-full rounded-lg border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 transition-all ${
-                field === "email" && emailError
+                (field === "email" && emailError) || (field === "iban" && ibanError)
                   ? "border-destructive focus:border-destructive focus:ring-destructive/30"
                   : "border-border focus:border-primary/50 focus:ring-primary/30"
               }`}
@@ -123,6 +127,11 @@ const Transfers = () => {
             {field === "email" && emailError && (
               <p className="mt-1 text-xs text-destructive animate-fade-in">
                 Veuillez entrer une adresse e-mail valide.
+              </p>
+            )}
+            {field === "iban" && ibanError && (
+              <p className="mt-1 text-xs text-destructive animate-fade-in">
+                Format d'IBAN invalide
               </p>
             )}
           </div>
