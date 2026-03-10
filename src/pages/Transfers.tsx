@@ -110,15 +110,25 @@ const Transfers = () => {
               type={type}
               value={form[field as keyof typeof form]}
               onChange={(e) => update(field, e.target.value)}
+              onBlur={() => { if (field === "email") setEmailTouched(true); }}
               placeholder={placeholder}
-              className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+              className={`w-full rounded-lg border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 transition-all ${
+                field === "email" && emailError
+                  ? "border-destructive focus:border-destructive focus:ring-destructive/30"
+                  : "border-border focus:border-primary/50 focus:ring-primary/30"
+              }`}
             />
+            {field === "email" && emailError && (
+              <p className="mt-1 text-xs text-destructive animate-fade-in">
+                Veuillez entrer une adresse e-mail valide.
+              </p>
+            )}
           </div>
         ))}
 
         <button
           type="submit"
-          disabled={sending || !form.beneficiary || !form.iban || !form.amount || !form.email}
+          disabled={sending || !formValid}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
         >
           {sending ? (
