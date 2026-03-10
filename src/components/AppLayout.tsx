@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
+import { isAuthenticated, logout } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
@@ -10,6 +11,15 @@ const navItems = [
 
 const AppLayout = () => {
   const navigate = useNavigate();
+
+  if (!isAuthenticated()) {
+    return <Navigate to="/" replace />;
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -43,7 +53,7 @@ const AppLayout = () => {
         </nav>
 
         <button
-          onClick={() => navigate("/")}
+          onClick={handleLogout}
           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground"
         >
           <LogOut className="h-4 w-4" />

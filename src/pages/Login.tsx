@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield } from "lucide-react";
+import { login } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
 
 const Login = () => {
@@ -26,6 +27,7 @@ const Login = () => {
 
     if (newCode.length === 4) {
       if (newCode === "2024") {
+        login();
         setTimeout(() => navigate("/dashboard"), 300);
       } else {
         setShaking(true);
