@@ -1,0 +1,78 @@
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
+
+const navItems = [
+  { to: "/dashboard", icon: LayoutDashboard, label: "Tableau de bord" },
+  { to: "/transfers", icon: ArrowRightLeft, label: "Transferts" },
+  { to: "/documents", icon: FileText, label: "Documents" },
+];
+
+const AppLayout = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      <aside className="hidden w-64 flex-col border-r border-border bg-card p-6 md:flex">
+        <div className="mb-10">
+          <h1 className="text-2xl font-bold tracking-wider gold-text">KLSBEN</h1>
+          <p className="mt-1 text-xs text-muted-foreground">Private Wealth</p>
+        </div>
+
+        <nav className="flex flex-1 flex-col gap-1">
+          {navItems.map(({ to, icon: Icon, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }`
+              }
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
+        >
+          <LogOut className="h-4 w-4" />
+          Déconnexion
+        </button>
+      </aside>
+
+      {/* Mobile nav */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-border bg-card md:hidden">
+        {navItems.map(({ to, icon: Icon, label }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex flex-1 flex-col items-center gap-1 py-3 text-xs transition-all ${
+                isActive ? "text-primary" : "text-muted-foreground"
+              }`
+            }
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </NavLink>
+        ))}
+      </div>
+
+      {/* Content */}
+      <main className="flex-1 overflow-auto pb-20 md:pb-0">
+        <div className="mx-auto max-w-5xl p-6 md:p-10">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default AppLayout;
