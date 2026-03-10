@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield } from "lucide-react";
+import { login } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
 
 const Login = () => {
