@@ -81,7 +81,7 @@ const Transfers = () => {
           {form.amount} € vers {form.beneficiary}
         </p>
         <button
-          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "" }); }}
+          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "" }); setEmailTouched(false); }}
           className="mt-6 rounded-lg border border-primary/30 bg-secondary px-6 py-2.5 text-sm font-medium text-primary transition-all hover:bg-primary/10"
         >
           Nouveau transfert
