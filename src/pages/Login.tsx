@@ -49,8 +49,8 @@ const Login = () => {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-primary/30 bg-secondary">
             <Shield className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold tracking-wide gold-text">KLSBEN</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Gestion de Patrimoine Privée</p>
+          <h1 className="text-3xl font-bold tracking-wide text-primary">ICI</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Gestion Privée</p>
         </div>
 
         {/* Code dots */}

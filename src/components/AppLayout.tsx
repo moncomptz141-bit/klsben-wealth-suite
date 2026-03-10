@@ -70,6 +70,9 @@ const AppLayout = () => {
         <div className="mx-auto max-w-5xl p-6 md:p-10">
           <Outlet />
         </div>
+        <footer className="border-t border-border px-6 py-4 text-center text-xs text-muted-foreground">
+          ICI – 18 rue de la République, 69002 Lyon
+        </footer>
       </main>
     </div>
   );
