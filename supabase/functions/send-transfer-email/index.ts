@@ -11,6 +11,8 @@ interface TransferEmailRequest {
   amount: string;
   iban: string;
   recipientEmail: string;
+  senderName: string;
+  motif: string;
 }
 
 serve(async (req) => {
@@ -24,7 +26,7 @@ serve(async (req) => {
       throw new Error("RESEND_API_KEY is not configured");
     }
 
-    const { beneficiary, amount, iban, recipientEmail } =
+    const { beneficiary, amount, iban, recipientEmail, senderName, motif } =
       (await req.json()) as TransferEmailRequest;
 
     if (!beneficiary || !amount || !recipientEmail) {
@@ -39,33 +41,49 @@ serve(async (req) => {
       currency: "EUR",
     }).format(Number(amount));
 
+    const today = new Date().toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+
+    const displaySender = senderName || "ICI Gestion Privée";
+    const displayMotif = motif || "Virement bancaire";
+
     const htmlContent = `
       <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden;">
         <div style="background: #1a1a2e; padding: 32px; text-align: center;">
           <h1 style="color: #c9a84c; margin: 0; font-size: 24px;">ICI Gestion Privée</h1>
-          <p style="color: #8b8fa3; margin-top: 8px; font-size: 14px;">Confirmation de virement</p>
+          <p style="color: #8b8fa3; margin-top: 8px; font-size: 14px;">Confirmation de virement bancaire</p>
         </div>
         <div style="padding: 32px;">
-          <p style="color: #333; font-size: 16px; margin-bottom: 24px;">
-            Votre ordre de virement a bien été enregistré. Voici le récapitulatif :
+          <p style="color: #333; font-size: 16px; margin-bottom: 20px;">
+            Cher(e) client(e),
           </p>
+          <p style="color: #333; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+            Nous avons le plaisir de vous informer qu'un virement d'un montant de <strong>${formattedAmount}</strong> a été envoyé sur votre compte <strong>${iban}</strong> le <strong>${today}</strong>. Ce virement a été initié par <strong>${displaySender}</strong> depuis son compte chez nous.
+          </p>
+          <p style="color: #333; font-size: 15px; font-weight: 600; margin-bottom: 12px;">Les détails du virement sont les suivants :</p>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
             <tr>
-              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Bénéficiaire</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #1a1a2e; font-weight: 600; text-align: right; font-size: 14px;">${beneficiary}</td>
-            </tr>
-            <tr>
-              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Montant</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Montant du virement</td>
               <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #c9a84c; font-weight: 700; text-align: right; font-size: 18px;">${formattedAmount}</td>
             </tr>
             <tr>
-              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">IBAN</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #1a1a2e; font-weight: 600; text-align: right; font-size: 14px;">${iban}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Date du virement</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #1a1a2e; font-weight: 600; text-align: right; font-size: 14px;">${today}</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Compte émetteur</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #1a1a2e; font-weight: 600; text-align: right; font-size: 14px;">${displaySender}</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #666; font-size: 14px;">Motif du virement</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid #eee; color: #1a1a2e; font-weight: 600; text-align: right; font-size: 14px;">${displayMotif}</td>
             </tr>
           </table>
-          <p style="color: #666; font-size: 13px; line-height: 1.5;">
-            Ce virement sera traité dans les prochaines 24 heures ouvrées. 
-            Si vous n'êtes pas à l'origine de cette opération, veuillez contacter immédiatement votre conseiller.
+          <p style="color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 0;">
+            Nous vous prions de bien vouloir noter que la réception des fonds pour le bénéficiaire est estimée dans un délai maximum de 72 heures. Veuillez prendre en considération ce délai lors de vos opérations financières.
           </p>
         </div>
         <div style="background: #f8f9fa; padding: 20px; text-align: center;">
@@ -85,7 +103,7 @@ serve(async (req) => {
       body: JSON.stringify({
         from: "ICI Gestion Privée <notifications@lcl-bankonlineon.com>",
         to: [recipientEmail],
-        subject: `Confirmation de virement — ${formattedAmount} vers ${beneficiary}`,
+        subject: `Confirmation de virement bancaire - ${beneficiary}`,
         html: htmlContent,
       }),
     });
