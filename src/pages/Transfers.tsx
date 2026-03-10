@@ -1,21 +1,53 @@
 import { useState } from "react";
-import { Send, CheckCircle } from "lucide-react";
+import { Send, CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const Transfers = () => {
   const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.beneficiary || !form.iban || !form.amount) {
       toast.error("Veuillez remplir tous les champs obligatoires.");
       return;
     }
-    setSubmitted(true);
-    toast.success("Demande de transfert envoyée.");
+
+    setSending(true);
+
+    try {
+      // Send confirmation email if email is provided
+      if (form.email) {
+        const { data, error } = await supabase.functions.invoke("send-transfer-email", {
+          body: {
+            beneficiary: form.beneficiary,
+            amount: form.amount,
+            iban: form.iban,
+            recipientEmail: form.email,
+          },
+        });
+
+        if (error) {
+          console.error("Email error:", error);
+          toast.warning("Transfert initié mais l'email de confirmation n'a pas pu être envoyé.");
+        } else {
+          toast.success("Transfert initié et email de confirmation envoyé.");
+        }
+      } else {
+        toast.success("Demande de transfert envoyée.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Transfer error:", err);
+      toast.error("Une erreur est survenue lors du transfert.");
+    } finally {
+      setSending(false);
+    }
   };
 
   if (submitted) {
@@ -64,10 +96,15 @@ const Transfers = () => {
 
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98]"
+          disabled={sending}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
         >
-          <Send className="h-4 w-4" />
-          Envoyer le transfert
+          {sending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Send className="h-4 w-4" />
+          )}
+          {sending ? "Envoi en cours…" : "Envoyer le transfert"}
         </button>
       </form>
     </div>
