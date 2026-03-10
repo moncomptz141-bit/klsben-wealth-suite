@@ -14,7 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      transactions: {
+        Row: {
+          amount: number
+          beneficiary: string
+          created_at: string
+          date: string
+          id: string
+          label: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          beneficiary: string
+          created_at?: string
+          date?: string
+          id?: string
+          label?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          beneficiary?: string
+          created_at?: string
+          date?: string
+          id?: string
+          label?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
