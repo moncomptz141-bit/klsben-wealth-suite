@@ -23,6 +23,21 @@ const allocations = [
   { label: "Liquidités", pct: 12, color: "bg-muted-foreground" },
 ];
 
+const transactions = [
+  { date: "02/08/2023", label: "Virement - Groupe Renault SA", amount: -45000, type: "out" },
+  { date: "28/07/2023", label: "Dividendes - TotalEnergies SE", amount: 12350, type: "in" },
+  { date: "21/07/2023", label: "Achat titres - LVMH Moët Hennessy", amount: -78500, type: "out" },
+  { date: "15/07/2023", label: "Loyer perçu - SCI Bellecour Immo", amount: 4200, type: "in" },
+  { date: "08/07/2023", label: "Virement - Cabinet Durand & Associés", amount: -15800, type: "out" },
+  { date: "02/07/2023", label: "Coupons obligataires - BNP Paribas", amount: 8900, type: "in" },
+  { date: "25/06/2023", label: "Frais de gestion - ICI Gestion Privée", amount: -3200, type: "out" },
+  { date: "18/06/2023", label: "Vente titres - Schneider Electric SE", amount: 62400, type: "in" },
+  { date: "10/06/2023", label: "Souscription SCPI - Amundi Immobilier", amount: -50000, type: "out" },
+  { date: "01/06/2023", label: "Intérêts - Compte à terme Société Générale", amount: 5670, type: "in" },
+  { date: "22/05/2023", label: "Virement reçu - Holding Mercier SAS", amount: 120000, type: "in" },
+  { date: "15/05/2023", label: "Achat obligations - État Français OAT", amount: -95000, type: "out" },
+];
+
 const formatCurrency = (v: number) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
 
