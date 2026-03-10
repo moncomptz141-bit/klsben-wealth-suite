@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,50 +6,50 @@
 
 @layer base {
   :root {
-    --background: 220 20% 7%;
-    --foreground: 40 20% 92%;
+    --background: 0 0% 97%;
+    --foreground: 216 100% 22%;
 
-    --card: 220 18% 10%;
-    --card-foreground: 40 20% 92%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 100% 22%;
 
-    --popover: 220 18% 10%;
-    --popover-foreground: 40 20% 92%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 100% 22%;
 
-    --primary: 40 60% 55%;
-    --primary-foreground: 220 20% 7%;
+    --primary: 216 100% 22%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 15% 15%;
-    --secondary-foreground: 40 20% 85%;
+    --secondary: 216 30% 92%;
+    --secondary-foreground: 216 100% 22%;
 
-    --muted: 220 15% 13%;
-    --muted-foreground: 220 10% 50%;
+    --muted: 216 20% 94%;
+    --muted-foreground: 216 20% 46%;
 
-    --accent: 210 70% 50%;
-    --accent-foreground: 210 100% 95%;
+    --accent: 48 100% 50%;
+    --accent-foreground: 216 100% 15%;
 
     --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 40 60% 55%;
+    --border: 216 20% 88%;
+    --input: 216 20% 88%;
+    --ring: 216 100% 22%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 220 18% 8%;
-    --sidebar-foreground: 40 20% 85%;
-    --sidebar-primary: 40 60% 55%;
-    --sidebar-primary-foreground: 220 20% 7%;
-    --sidebar-accent: 220 15% 13%;
-    --sidebar-accent-foreground: 40 20% 85%;
-    --sidebar-border: 220 15% 18%;
-    --sidebar-ring: 40 60% 55%;
+    --sidebar-background: 216 100% 22%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 48 100% 50%;
+    --sidebar-primary-foreground: 216 100% 15%;
+    --sidebar-accent: 216 80% 30%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 216 60% 30%;
+    --sidebar-ring: 48 100% 50%;
 
-    --gold: 40 60% 55%;
-    --gold-light: 40 50% 70%;
-    --gold-dark: 40 70% 40%;
-    --chart-blue: 210 70% 50%;
-    --chart-blue-light: 210 70% 65%;
+    --gold: 48 100% 50%;
+    --gold-light: 48 90% 60%;
+    --gold-dark: 48 100% 40%;
+    --chart-blue: 216 100% 22%;
+    --chart-blue-light: 216 70% 45%;
   }
 }
 
