@@ -12,6 +12,15 @@ const navItems = [
 const AppLayout = () => {
   const navigate = useNavigate();
 
+  if (!isAuthenticated()) {
+    return <Navigate to="/" replace />;
+  }
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
