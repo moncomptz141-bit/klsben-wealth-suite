@@ -3,17 +3,24 @@ import { Send, CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const Transfers = () => {
   const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const emailError = emailTouched && form.email.length > 0 && !EMAIL_REGEX.test(form.email);
+  const emailValid = EMAIL_REGEX.test(form.email);
+  const formValid = !!form.beneficiary && !!form.iban && !!form.amount && emailValid;
 
   const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.beneficiary || !form.iban || !form.amount || !form.email) {
-      toast.error("Veuillez remplir tous les champs obligatoires.");
+    if (!formValid) {
+      toast.error("Veuillez remplir tous les champs avec des valeurs valides.");
       return;
     }
 
@@ -74,7 +81,7 @@ const Transfers = () => {
           {form.amount} € vers {form.beneficiary}
         </p>
         <button
-          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "" }); }}
+          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "" }); setEmailTouched(false); }}
           className="mt-6 rounded-lg border border-primary/30 bg-secondary px-6 py-2.5 text-sm font-medium text-primary transition-all hover:bg-primary/10"
         >
           Nouveau transfert
@@ -103,15 +110,25 @@ const Transfers = () => {
               type={type}
               value={form[field as keyof typeof form]}
               onChange={(e) => update(field, e.target.value)}
+              onBlur={() => { if (field === "email") setEmailTouched(true); }}
               placeholder={placeholder}
-              className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+              className={`w-full rounded-lg border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 transition-all ${
+                field === "email" && emailError
+                  ? "border-destructive focus:border-destructive focus:ring-destructive/30"
+                  : "border-border focus:border-primary/50 focus:ring-primary/30"
+              }`}
             />
+            {field === "email" && emailError && (
+              <p className="mt-1 text-xs text-destructive animate-fade-in">
+                Veuillez entrer une adresse e-mail valide.
+              </p>
+            )}
           </div>
         ))}
 
         <button
           type="submit"
-          disabled={sending || !form.beneficiary || !form.iban || !form.amount || !form.email}
+          disabled={sending || !formValid}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
         >
           {sending ? (
