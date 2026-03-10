@@ -3,10 +3,17 @@ import { Send, CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const Transfers = () => {
   const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+
+  const emailError = emailTouched && form.email.length > 0 && !EMAIL_REGEX.test(form.email);
+  const emailValid = EMAIL_REGEX.test(form.email);
+  const formValid = !!form.beneficiary && !!form.iban && !!form.amount && emailValid;
 
   const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
