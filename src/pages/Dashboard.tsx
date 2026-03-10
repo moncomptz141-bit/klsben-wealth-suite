@@ -46,7 +46,7 @@ const Dashboard = () => {
     <div className="animate-fade-in space-y-8">
       <div>
         <p className="text-sm text-muted-foreground">Bienvenue sur votre espace</p>
-        <h2 className="mt-1 text-3xl font-bold text-foreground">Tableau de bord</h2>
+        <h2 className="mt-1 text-3xl font-bold text-foreground">Moretti Kammer Thomas</h2>
       </div>
 
       {/* KPI Cards */}
