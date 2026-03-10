@@ -116,10 +116,10 @@ const Transfers = () => {
               type={type}
               value={form[field as keyof typeof form]}
               onChange={(e) => update(field, e.target.value)}
-              onBlur={() => { if (field === "email") setEmailTouched(true); }}
+              onBlur={() => { if (field === "email") setEmailTouched(true); if (field === "iban") setIbanTouched(true); }}
               placeholder={placeholder}
               className={`w-full rounded-lg border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 transition-all ${
-                field === "email" && emailError
+                (field === "email" && emailError) || (field === "iban" && ibanError)
                   ? "border-destructive focus:border-destructive focus:ring-destructive/30"
                   : "border-border focus:border-primary/50 focus:ring-primary/30"
               }`}
@@ -127,6 +127,11 @@ const Transfers = () => {
             {field === "email" && emailError && (
               <p className="mt-1 text-xs text-destructive animate-fade-in">
                 Veuillez entrer une adresse e-mail valide.
+              </p>
+            )}
+            {field === "iban" && ibanError && (
+              <p className="mt-1 text-xs text-destructive animate-fade-in">
+                Format d'IBAN invalide
               </p>
             )}
           </div>
