@@ -28,18 +28,18 @@ const allocations = [
 ];
 
 const staticTransactions = [
-  { date: "02/08/2023", label: "Virement - Sogelink SAS", amount: -45000, type: "out" },
-  { date: "28/07/2023", label: "Dividendes - Fountaine Pajot SA", amount: 12350, type: "in" },
-  { date: "21/07/2023", label: "Achat titres - Groupe Procivis", amount: -78500, type: "out" },
-  { date: "15/07/2023", label: "Loyer perçu - SCI Terralia Lyon", amount: 4200, type: "in" },
-  { date: "08/07/2023", label: "Virement - Cabinet Ficorec Expertise", amount: -15800, type: "out" },
-  { date: "02/07/2023", label: "Coupons obligataires - Tikehau Capital", amount: 8900, type: "in" },
-  { date: "25/06/2023", label: "Frais de gestion - ICI Gestion Privée", amount: -3200, type: "out" },
-  { date: "18/06/2023", label: "Vente titres - Groupe Bastide", amount: 62400, type: "in" },
-  { date: "10/06/2023", label: "Souscription SCPI - Novaxia Investissement", amount: -50000, type: "out" },
-  { date: "01/06/2023", label: "Intérêts - Banque Palatine", amount: 5670, type: "in" },
-  { date: "22/05/2023", label: "Virement reçu - Holding Valrim SAS", amount: 120000, type: "in" },
-  { date: "15/05/2023", label: "Achat obligations - Eiffel Investment Group", amount: -95000, type: "out" },
+  { date: "25/07/2024", label: "Dividendes trimestriels - Amundi ETF MSCI World", amount: 3850, type: "in" },
+  { date: "18/07/2024", label: "Loyer net perçu - SCI Terralia Lyon T3", amount: 4200, type: "in" },
+  { date: "10/07/2024", label: "Frais de gestion annuels - ICI Gestion Privée", amount: -4280, type: "out" },
+  { date: "01/07/2024", label: "Coupons obligataires - Tikehau Capital 4.2% 2028", amount: 2940, type: "in" },
+  { date: "24/06/2024", label: "Souscription SCPI Épargne Pierre - Atland Voisin", amount: -25000, type: "out" },
+  { date: "15/06/2024", label: "Versement programmé - Assurance Vie Cardif", amount: -5000, type: "out" },
+  { date: "07/06/2024", label: "Dividendes - Air Liquide SA (50 actions)", amount: 1580, type: "in" },
+  { date: "31/05/2024", label: "Intérêts Livret A - Banque Palatine", amount: 890, type: "in" },
+  { date: "20/05/2024", label: "Arbitrage PEA - Achat Schneider Electric", amount: -12400, type: "out" },
+  { date: "10/05/2024", label: "Loyer net perçu - SCI Terralia Lyon T2", amount: 4200, type: "in" },
+  { date: "02/05/2024", label: "Cotisation prévoyance - Generali Patrimoine", amount: -1650, type: "out" },
+  { date: "25/04/2024", label: "Plus-value réalisée - Vente Dassault Systèmes", amount: 8750, type: "in" },
 ];
 
 interface Transaction {
