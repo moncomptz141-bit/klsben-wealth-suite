@@ -12,7 +12,7 @@ const Transfers = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.beneficiary || !form.iban || !form.amount) {
+    if (!form.beneficiary || !form.iban || !form.amount || !form.email) {
       toast.error("Veuillez remplir tous les champs obligatoires.");
       return;
     }
@@ -95,7 +95,7 @@ const Transfers = () => {
           { label: "Bénéficiaire", field: "beneficiary", placeholder: "Nom complet", type: "text" },
           { label: "IBAN", field: "iban", placeholder: "FR76 XXXX XXXX XXXX XXXX", type: "text" },
           { label: "Montant (€)", field: "amount", placeholder: "0.00", type: "number" },
-          { label: "Email de notification", field: "email", placeholder: "email@exemple.com", type: "email" },
+          { label: "Adresse e-mail *", field: "email", placeholder: "email@exemple.com", type: "email" },
         ].map(({ label, field, placeholder, type }) => (
           <div key={field}>
             <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
@@ -111,7 +111,7 @@ const Transfers = () => {
 
         <button
           type="submit"
-          disabled={sending}
+          disabled={sending || !form.beneficiary || !form.iban || !form.amount || !form.email}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
         >
           {sending ? (
