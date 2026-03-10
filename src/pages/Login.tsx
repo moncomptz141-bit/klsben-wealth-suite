@@ -66,7 +66,7 @@ const Login = () => {
               onChange={(e) => { setIdentifier(e.target.value.replace(/\D/g, "")); setError(false); }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && identifier.trim()) {
-                  if (identifier === "480916") {
+                  if (identifier === "8451617771") {
                     setStep("code");
                   } else {
                     setError(true);
