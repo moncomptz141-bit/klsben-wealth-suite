@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
+import { isAuthenticated, logout } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
