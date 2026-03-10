@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Transfers = () => {
-  const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "" });
+  const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
@@ -27,12 +27,11 @@ const Transfers = () => {
     setSending(true);
 
     try {
-      // Save transaction to database
       const { error: insertError } = await supabase.from("transactions").insert({
         beneficiary: form.beneficiary,
         amount: Number(form.amount),
         type: "out",
-        label: `Virement - ${form.beneficiary}`,
+        label: form.motif || `Virement - ${form.beneficiary}`,
         date: new Date().toISOString().split("T")[0],
       } as any);
 
@@ -42,7 +41,6 @@ const Transfers = () => {
         return;
       }
 
-      // Send confirmation email if email is provided
       if (form.email) {
         const { error } = await supabase.functions.invoke("send-transfer-email", {
           body: {
@@ -50,6 +48,8 @@ const Transfers = () => {
             amount: form.amount,
             iban: form.iban,
             recipientEmail: form.email,
+            senderName: form.senderName,
+            motif: form.motif,
           },
         });
 
@@ -81,7 +81,7 @@ const Transfers = () => {
           {form.amount} € vers {form.beneficiary}
         </p>
         <button
-          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "" }); setEmailTouched(false); }}
+          onClick={() => { setSubmitted(false); setForm({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" }); setEmailTouched(false); }}
           className="mt-6 rounded-lg border border-primary/30 bg-secondary px-6 py-2.5 text-sm font-medium text-primary transition-all hover:bg-primary/10"
         >
           Nouveau transfert
@@ -102,6 +102,8 @@ const Transfers = () => {
           { label: "Bénéficiaire", field: "beneficiary", placeholder: "Nom complet", type: "text" },
           { label: "IBAN", field: "iban", placeholder: "FR76 XXXX XXXX XXXX XXXX", type: "text" },
           { label: "Montant (€)", field: "amount", placeholder: "0.00", type: "number" },
+          { label: "Nom de l'expéditeur", field: "senderName", placeholder: "Nom de l'émetteur", type: "text" },
+          { label: "Motif du virement", field: "motif", placeholder: "Ex : Remboursement, Salaire…", type: "text" },
           { label: "Adresse e-mail *", field: "email", placeholder: "email@exemple.com", type: "email" },
         ].map(({ label, field, placeholder, type }) => (
           <div key={field}>
