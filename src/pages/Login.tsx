@@ -66,7 +66,7 @@ const Login = () => {
               onChange={(e) => { setIdentifier(e.target.value.replace(/\D/g, "")); setError(false); }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && identifier.trim()) {
-                  if (identifier === "480916") {
+                  if (identifier === "8451617771") {
                     setStep("code");
                   } else {
                     setError(true);
@@ -74,7 +74,7 @@ const Login = () => {
                 }
               }}
               placeholder="Entrez votre identifiant"
-              maxLength={6}
+              maxLength={10}
               className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-center text-lg tracking-widest text-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               autoFocus
             />
@@ -85,7 +85,7 @@ const Login = () => {
             )}
             <button
               onClick={() => {
-                if (identifier === "480916") {
+                if (identifier === "8451617771") {
                   setStep("code");
                   setError(false);
                 } else {
