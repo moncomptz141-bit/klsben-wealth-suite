@@ -47,8 +47,8 @@ const Login = () => {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm animate-fade-in">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-primary/30 bg-secondary">
-            <Shield className="h-8 w-8 text-primary" />
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center">
+            <img src={iciLogo} alt="ICI" className="h-20 w-20 object-contain" />
           </div>
           <h1 className="text-3xl font-bold tracking-wide text-primary">ICI</h1>
           <p className="mt-2 text-sm text-muted-foreground">Gestion Privée</p>
