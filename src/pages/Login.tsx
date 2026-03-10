@@ -5,6 +5,8 @@ import { login } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
 
 const Login = () => {
+  const [step, setStep] = useState<"id" | "code">("id");
+  const [identifier, setIdentifier] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState(false);
   const [shaking, setShaking] = useState(false);
