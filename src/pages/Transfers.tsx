@@ -19,8 +19,8 @@ const Transfers = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.beneficiary || !form.iban || !form.amount || !form.email) {
-      toast.error("Veuillez remplir tous les champs obligatoires.");
+    if (!formValid) {
+      toast.error("Veuillez remplir tous les champs avec des valeurs valides.");
       return;
     }
 
