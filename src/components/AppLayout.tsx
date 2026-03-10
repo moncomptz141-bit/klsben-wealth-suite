@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
+import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Tableau de bord" },
