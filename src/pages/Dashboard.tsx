@@ -121,6 +121,33 @@ const Dashboard = () => {
           ))}
         </div>
       </div>
+
+      {/* Transaction History */}
+      <div className="glass-card rounded-xl p-6">
+        <h3 className="mb-4 text-lg font-semibold text-foreground">Dernières transactions</h3>
+        <div className="divide-y divide-border">
+          {transactions.map((tx, i) => (
+            <div key={i} className="flex items-center justify-between py-3">
+              <div className="flex items-center gap-3">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${tx.type === "in" ? "bg-green-500/10" : "bg-destructive/10"}`}>
+                  {tx.type === "in" ? (
+                    <ArrowDown className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <ArrowUp className="h-4 w-4 text-destructive" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground">{tx.label}</p>
+                  <p className="text-xs text-muted-foreground">{tx.date}</p>
+                </div>
+              </div>
+              <span className={`text-sm font-semibold ${tx.type === "in" ? "text-green-500" : "text-destructive"}`}>
+                {tx.type === "in" ? "+" : ""}{formatCurrency(tx.amount)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };
