@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
 import { isAuthenticated, logout } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
 import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
@@ -11,13 +13,34 @@ const navItems = [
 
 const AppLayout = () => {
   const navigate = useNavigate();
+  const [supabaseUser, setSupabaseUser] = useState<boolean | null>(null);
+  const sessionAuth = isAuthenticated();
 
-  if (!isAuthenticated()) {
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSupabaseUser(!!session?.user);
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSupabaseUser(!!session?.user);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Wait for supabase check
+  if (supabaseUser === null && !sessionAuth) {
+    return null;
+  }
+
+  // Not authenticated by either method
+  if (!sessionAuth && !supabaseUser) {
     return <Navigate to="/" replace />;
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     logout();
+    await supabase.auth.signOut();
     navigate("/");
   };
 

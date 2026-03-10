@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Shield } from "lucide-react";
 import { login } from "@/lib/auth";
 import iciLogo from "@/assets/ici-logo.png";
@@ -159,6 +159,20 @@ const Login = () => {
             </div>
           </>
         )}
+
+        <div className="mt-6 flex items-center gap-3 px-4">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">ou</span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+        <div className="mt-4 px-4">
+          <Link
+            to="/auth"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary py-3 text-sm font-medium text-foreground transition-all hover:bg-muted active:scale-[0.98]"
+          >
+            Connexion par email
+          </Link>
+        </div>
 
         <p className="mt-8 text-center text-xs text-muted-foreground/60">
           Accès sécurisé • Chiffrement AES-256
