@@ -4,16 +4,20 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const IBAN_REGEX = /^[A-Z]{2}\d{2}[\s]?[\dA-Z]{4}([\s]?[\dA-Z]{4}){2,7}([\s]?[\dA-Z]{1,4})?$/;
 
 const Transfers = () => {
   const [form, setForm] = useState({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
+  const [ibanTouched, setIbanTouched] = useState(false);
 
   const emailError = emailTouched && form.email.length > 0 && !EMAIL_REGEX.test(form.email);
   const emailValid = EMAIL_REGEX.test(form.email);
-  const formValid = !!form.beneficiary && !!form.iban && !!form.amount && emailValid;
+  const ibanError = ibanTouched && form.iban.length > 0 && !IBAN_REGEX.test(form.iban.toUpperCase());
+  const ibanValid = IBAN_REGEX.test(form.iban.toUpperCase());
+  const formValid = !!form.beneficiary && ibanValid && !!form.amount && emailValid;
 
   const update = (field: string, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
