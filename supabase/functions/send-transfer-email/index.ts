@@ -83,7 +83,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "ICI Gestion Privée <notifications@lcl-bankonlineon.com>",
+        from: "ICI Gestion Privée <onboarding@resend.dev>",
         to: [recipientEmail],
         subject: `Confirmation de virement — ${formattedAmount} vers ${beneficiary}`,
         html: htmlContent,
