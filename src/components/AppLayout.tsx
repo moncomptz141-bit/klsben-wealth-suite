@@ -13,10 +13,10 @@ const AppLayout = () => {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
-      <aside className="hidden w-64 flex-col border-r border-border bg-card p-6 md:flex">
+      <aside className="hidden w-64 flex-col border-r border-border bg-sidebar p-6 md:flex">
         <div className="mb-10">
-          <h1 className="text-2xl font-bold tracking-wider gold-text">KLSBEN</h1>
-          <p className="mt-1 text-xs text-muted-foreground">Private Wealth</p>
+          <h1 className="text-2xl font-bold tracking-wider text-sidebar-primary">ICI</h1>
+          <p className="mt-1 text-xs text-sidebar-foreground/70">Gestion Privée</p>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1">
