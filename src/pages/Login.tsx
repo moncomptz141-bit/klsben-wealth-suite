@@ -27,6 +27,7 @@ const Login = () => {
 
     if (newCode.length === 4) {
       if (newCode === "2024") {
+        login();
         setTimeout(() => navigate("/dashboard"), 300);
       } else {
         setShaking(true);
