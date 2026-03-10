@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
+import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Tableau de bord" },
@@ -14,9 +15,12 @@ const AppLayout = () => {
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
       <aside className="hidden w-64 flex-col border-r border-border bg-sidebar p-6 md:flex">
-        <div className="mb-10">
-          <h1 className="text-2xl font-bold tracking-wider text-sidebar-primary">ICI</h1>
-          <p className="mt-1 text-xs text-sidebar-foreground/70">Gestion Privée</p>
+        <div className="mb-10 flex items-center gap-3">
+          <img src={iciLogo} alt="ICI" className="h-10 w-10 brightness-0 invert" />
+          <div>
+            <h1 className="text-xl font-bold tracking-wider text-sidebar-primary">ICI</h1>
+            <p className="text-xs text-sidebar-foreground/70">Gestion Privée</p>
+          </div>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1">
