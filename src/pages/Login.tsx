@@ -55,53 +55,90 @@ const Login = () => {
           <p className="mt-2 text-sm text-muted-foreground">Gestion Privée</p>
         </div>
 
-        {/* Code dots */}
-        <div className={`mb-8 flex justify-center gap-4 ${shaking ? "animate-shake" : ""}`}>
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className={`h-3.5 w-3.5 rounded-full border transition-all duration-200 ${
-                i < code.length
-                  ? error
-                    ? "border-destructive bg-destructive"
-                    : "border-primary bg-primary"
-                  : "border-muted-foreground/40 bg-transparent"
-              }`}
+        {step === "id" ? (
+          /* Identifier step */
+          <div className="px-4">
+            <label className="mb-2 block text-sm font-medium text-foreground">Identifiant</label>
+            <input
+              type="text"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && identifier.trim()) setStep("code");
+              }}
+              placeholder="Entrez votre identifiant"
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+              autoFocus
             />
-          ))}
-        </div>
-
-        {error && (
-          <p className="mb-4 text-center text-sm text-destructive animate-fade-in">
-            Code incorrect
-          </p>
-        )}
-
-        {/* Numeric keypad */}
-        <div className="grid grid-cols-3 gap-3 px-4">
-          {shuffledDigits.slice(0, 9).map((digit) => (
             <button
-              key={digit}
-              onClick={() => handleDigit(digit)}
-              className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary font-body text-xl font-medium text-foreground transition-all hover:bg-muted hover:border-primary/40 active:scale-95"
+              onClick={() => { if (identifier.trim()) setStep("code"); }}
+              disabled={!identifier.trim()}
+              className="mt-4 w-full rounded-lg bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {digit}
+              Continuer
             </button>
-          ))}
-          <button
-            onClick={handleDelete}
-            className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary text-sm font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground active:scale-95"
-          >
-            Effacer
-          </button>
-          <button
-            onClick={() => handleDigit(shuffledDigits[9])}
-            className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary font-body text-xl font-medium text-foreground transition-all hover:bg-muted hover:border-primary/40 active:scale-95"
-          >
-            {shuffledDigits[9]}
-          </button>
-          <div />
-        </div>
+          </div>
+        ) : (
+          /* Code step */
+          <>
+            <p className="mb-6 text-center text-sm text-muted-foreground">
+              Bonjour, <span className="font-medium text-foreground">{identifier}</span>
+            </p>
+
+            {/* Code dots */}
+            <div className={`mb-8 flex justify-center gap-4 ${shaking ? "animate-shake" : ""}`}>
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className={`h-3.5 w-3.5 rounded-full border transition-all duration-200 ${
+                    i < code.length
+                      ? error
+                        ? "border-destructive bg-destructive"
+                        : "border-primary bg-primary"
+                      : "border-muted-foreground/40 bg-transparent"
+                  }`}
+                />
+              ))}
+            </div>
+
+            {error && (
+              <p className="mb-4 text-center text-sm text-destructive animate-fade-in">
+                Code incorrect
+              </p>
+            )}
+
+            {/* Numeric keypad */}
+            <div className="grid grid-cols-3 gap-3 px-4">
+              {shuffledDigits.slice(0, 9).map((digit) => (
+                <button
+                  key={digit}
+                  onClick={() => handleDigit(digit)}
+                  className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary font-body text-xl font-medium text-foreground transition-all hover:bg-muted hover:border-primary/40 active:scale-95"
+                >
+                  {digit}
+                </button>
+              ))}
+              <button
+                onClick={handleDelete}
+                className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary text-sm font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground active:scale-95"
+              >
+                Effacer
+              </button>
+              <button
+                onClick={() => handleDigit(shuffledDigits[9])}
+                className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary font-body text-xl font-medium text-foreground transition-all hover:bg-muted hover:border-primary/40 active:scale-95"
+              >
+                {shuffledDigits[9]}
+              </button>
+              <button
+                onClick={() => { setStep("id"); setCode(""); setError(false); }}
+                className="flex h-16 items-center justify-center rounded-lg border border-border bg-secondary text-sm font-medium text-muted-foreground transition-all hover:bg-muted hover:text-foreground active:scale-95"
+              >
+                Retour
+              </button>
+            </div>
+          </>
+        )}
 
         <p className="mt-8 text-center text-xs text-muted-foreground/60">
           Accès sécurisé • Chiffrement AES-256
