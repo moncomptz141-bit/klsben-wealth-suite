@@ -62,22 +62,29 @@ const AppLayout = () => {
       </aside>
 
       {/* Mobile nav */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-border bg-card md:hidden">
-        {navItems.map(({ to, icon: Icon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1 py-3 text-xs transition-all ${
-                isActive ? "text-primary" : "text-muted-foreground"
-              }`
-            }
+        <div className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-border bg-card md:hidden">
+          {navItems.map(({ to, icon: Icon, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex flex-1 flex-col items-center gap-1 py-3 text-xs transition-all ${
+                  isActive ? "text-primary" : "text-muted-foreground"
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </NavLink>
+          ))}
+          <button
+            onClick={handleLogout}
+            className="flex flex-1 flex-col items-center gap-1 py-3 text-xs text-muted-foreground transition-all"
           >
-            <Icon className="h-5 w-5" />
-            {label}
-          </NavLink>
-        ))}
-      </div>
+            <LogOut className="h-5 w-5" />
+            Sortir
+          </button>
+        </div>
 
       {/* Content */}
       <main className="flex-1 overflow-auto pb-20 md:pb-0">
