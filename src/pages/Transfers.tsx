@@ -111,7 +111,7 @@ const Transfers = () => {
 
         <button
           type="submit"
-          disabled={sending}
+          disabled={sending || !form.beneficiary || !form.iban || !form.amount || !form.email}
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
         >
           {sending ? (
