@@ -61,17 +61,37 @@ const Login = () => {
             <label className="mb-2 block text-sm font-medium text-foreground">Identifiant</label>
             <input
               type="text"
+              inputMode="numeric"
               value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              onChange={(e) => { setIdentifier(e.target.value.replace(/\D/g, "")); setError(false); }}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && identifier.trim()) setStep("code");
+                if (e.key === "Enter" && identifier.trim()) {
+                  if (identifier === "480916") {
+                    setStep("code");
+                  } else {
+                    setError(true);
+                  }
+                }
               }}
               placeholder="Entrez votre identifiant"
-              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+              maxLength={6}
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-center text-lg tracking-widest text-foreground placeholder:text-sm placeholder:tracking-normal placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
               autoFocus
             />
+            {error && (
+              <p className="mt-2 text-center text-sm text-destructive animate-fade-in">
+                Identifiant inconnu
+              </p>
+            )}
             <button
-              onClick={() => { if (identifier.trim()) setStep("code"); }}
+              onClick={() => {
+                if (identifier === "480916") {
+                  setStep("code");
+                  setError(false);
+                } else {
+                  setError(true);
+                }
+              }}
               disabled={!identifier.trim()}
               className="mt-4 w-full rounded-lg bg-primary py-3 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
             >
