@@ -1,4 +1,4 @@
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet, ArrowUp, ArrowDown } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const performanceData = [
