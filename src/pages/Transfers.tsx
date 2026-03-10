@@ -95,7 +95,7 @@ const Transfers = () => {
           { label: "Bénéficiaire", field: "beneficiary", placeholder: "Nom complet", type: "text" },
           { label: "IBAN", field: "iban", placeholder: "FR76 XXXX XXXX XXXX XXXX", type: "text" },
           { label: "Montant (€)", field: "amount", placeholder: "0.00", type: "number" },
-          { label: "Email de notification", field: "email", placeholder: "email@exemple.com", type: "email" },
+          { label: "Adresse e-mail *", field: "email", placeholder: "email@exemple.com", type: "email" },
         ].map(({ label, field, placeholder, type }) => (
           <div key={field}>
             <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
