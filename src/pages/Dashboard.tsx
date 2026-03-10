@@ -1,4 +1,4 @@
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
+import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet, ArrowUp, ArrowDown } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 
 const performanceData = [
@@ -21,6 +21,21 @@ const allocations = [
   { label: "Obligations", pct: 28, color: "bg-primary" },
   { label: "Immobilier", pct: 18, color: "bg-chart-blue-light" },
   { label: "Liquidités", pct: 12, color: "bg-muted-foreground" },
+];
+
+const transactions = [
+  { date: "02/08/2023", label: "Virement - Groupe Renault SA", amount: -45000, type: "out" },
+  { date: "28/07/2023", label: "Dividendes - TotalEnergies SE", amount: 12350, type: "in" },
+  { date: "21/07/2023", label: "Achat titres - LVMH Moët Hennessy", amount: -78500, type: "out" },
+  { date: "15/07/2023", label: "Loyer perçu - SCI Bellecour Immo", amount: 4200, type: "in" },
+  { date: "08/07/2023", label: "Virement - Cabinet Durand & Associés", amount: -15800, type: "out" },
+  { date: "02/07/2023", label: "Coupons obligataires - BNP Paribas", amount: 8900, type: "in" },
+  { date: "25/06/2023", label: "Frais de gestion - ICI Gestion Privée", amount: -3200, type: "out" },
+  { date: "18/06/2023", label: "Vente titres - Schneider Electric SE", amount: 62400, type: "in" },
+  { date: "10/06/2023", label: "Souscription SCPI - Amundi Immobilier", amount: -50000, type: "out" },
+  { date: "01/06/2023", label: "Intérêts - Compte à terme Société Générale", amount: 5670, type: "in" },
+  { date: "22/05/2023", label: "Virement reçu - Holding Mercier SAS", amount: 120000, type: "in" },
+  { date: "15/05/2023", label: "Achat obligations - État Français OAT", amount: -95000, type: "out" },
 ];
 
 const formatCurrency = (v: number) =>
@@ -102,6 +117,33 @@ const Dashboard = () => {
                 <div className={`h-full rounded-full ${a.color} transition-all`} style={{ width: `${a.pct}%` }} />
               </div>
               <span className="w-10 text-right text-sm font-medium text-foreground">{a.pct}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Transaction History */}
+      <div className="glass-card rounded-xl p-6">
+        <h3 className="mb-4 text-lg font-semibold text-foreground">Dernières transactions</h3>
+        <div className="divide-y divide-border">
+          {transactions.map((tx, i) => (
+            <div key={i} className="flex items-center justify-between py-3">
+              <div className="flex items-center gap-3">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${tx.type === "in" ? "bg-green-500/10" : "bg-destructive/10"}`}>
+                  {tx.type === "in" ? (
+                    <ArrowDown className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <ArrowUp className="h-4 w-4 text-destructive" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground">{tx.label}</p>
+                  <p className="text-xs text-muted-foreground">{tx.date}</p>
+                </div>
+              </div>
+              <span className={`text-sm font-semibold ${tx.type === "in" ? "text-green-500" : "text-destructive"}`}>
+                {tx.type === "in" ? "+" : ""}{formatCurrency(tx.amount)}
+              </span>
             </div>
           ))}
         </div>
