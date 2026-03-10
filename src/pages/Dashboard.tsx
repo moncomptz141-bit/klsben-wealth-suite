@@ -1,5 +1,9 @@
+import { useEffect, useState } from "react";
 import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet, ArrowUp, ArrowDown } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { supabase } from "@/integrations/supabase/client";
+
+const INITIAL_BALANCE = 1713800;
 
 const performanceData = [
   { month: "Jan", value: 1580000 },
@@ -23,7 +27,7 @@ const allocations = [
   { label: "Liquidités", pct: 12, color: "bg-muted-foreground" },
 ];
 
-const transactions = [
+const staticTransactions = [
   { date: "02/08/2023", label: "Virement - Sogelink SAS", amount: -45000, type: "out" },
   { date: "28/07/2023", label: "Dividendes - Fountaine Pajot SA", amount: 12350, type: "in" },
   { date: "21/07/2023", label: "Achat titres - Groupe Procivis", amount: -78500, type: "out" },
@@ -38,10 +42,72 @@ const transactions = [
   { date: "15/05/2023", label: "Achat obligations - Eiffel Investment Group", amount: -95000, type: "out" },
 ];
 
+interface Transaction {
+  date: string;
+  label: string;
+  amount: number;
+  type: string;
+}
+
 const formatCurrency = (v: number) =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
 
 const Dashboard = () => {
+  const [dbTransactions, setDbTransactions] = useState<Transaction[]>([]);
+  const [balance, setBalance] = useState(INITIAL_BALANCE);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        const mapped: Transaction[] = data.map((tx: any) => ({
+          date: new Date(tx.date).toLocaleDateString("fr-FR"),
+          label: tx.label || `Virement - ${tx.beneficiary}`,
+          amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
+          type: tx.type,
+        }));
+        setDbTransactions(mapped);
+
+        // Compute balance: initial balance + sum of all DB transactions
+        const totalDelta = data.reduce((sum: number, tx: any) => {
+          const amt = Number(tx.amount);
+          return sum + (tx.type === "out" ? -Math.abs(amt) : Math.abs(amt));
+        }, 0);
+        setBalance(INITIAL_BALANCE + totalDelta);
+      }
+    };
+
+    fetchTransactions();
+
+    // Subscribe to realtime changes
+    const channel = supabase
+      .channel("transactions-changes")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "transactions" }, (payload) => {
+        const tx = payload.new as any;
+        const mapped: Transaction = {
+          date: new Date(tx.date).toLocaleDateString("fr-FR"),
+          label: tx.label || `Virement - ${tx.beneficiary}`,
+          amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
+          type: tx.type,
+        };
+        setDbTransactions((prev) => [mapped, ...prev]);
+        setBalance((prev) => prev + (tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount))));
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const allTransactions = [...dbTransactions, ...staticTransactions];
+  const rendement = balance - INITIAL_BALANCE + 134200;
+  const rendementPct = ((rendement / INITIAL_BALANCE) * 100).toFixed(2);
+
   return (
     <div className="animate-fade-in space-y-8">
       <div>
@@ -56,9 +122,10 @@ const Dashboard = () => {
             <p className="text-sm text-muted-foreground">Solde total</p>
             <Wallet className="h-4 w-4 text-primary" />
           </div>
-          <p className="mt-2 text-2xl font-bold gold-text">1 713 800 €</p>
-          <p className="mt-1 flex items-center gap-1 text-xs text-green-400">
-            <ArrowUpRight className="h-3 w-3" /> +8.47% cette année
+          <p className="mt-2 text-2xl font-bold gold-text">{formatCurrency(balance)}</p>
+          <p className={`mt-1 flex items-center gap-1 text-xs ${balance >= INITIAL_BALANCE ? "text-green-400" : "text-destructive"}`}>
+            {balance >= INITIAL_BALANCE ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+            {rendementPct}% cette année
           </p>
         </div>
         <div className="glass-card rounded-xl p-5">
@@ -66,9 +133,10 @@ const Dashboard = () => {
             <p className="text-sm text-muted-foreground">Rendement annuel</p>
             <TrendingUp className="h-4 w-4 text-accent" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">+134 200 €</p>
-          <p className="mt-1 flex items-center gap-1 text-xs text-green-400">
-            <ArrowUpRight className="h-3 w-3" /> +8.47%
+          <p className="mt-2 text-2xl font-bold text-foreground">{rendement >= 0 ? "+" : ""}{formatCurrency(rendement)}</p>
+          <p className={`mt-1 flex items-center gap-1 text-xs ${rendement >= 0 ? "text-green-400" : "text-destructive"}`}>
+            {rendement >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+            {rendementPct}%
           </p>
         </div>
         <div className="glass-card rounded-xl p-5">
@@ -126,7 +194,7 @@ const Dashboard = () => {
       <div className="glass-card rounded-xl p-6">
         <h3 className="mb-4 text-lg font-semibold text-foreground">Dernières transactions</h3>
         <div className="divide-y divide-border">
-          {transactions.map((tx, i) => (
+          {allTransactions.map((tx, i) => (
             <div key={i} className="flex items-center justify-between py-3">
               <div className="flex items-center gap-3">
                 <div className={`flex h-8 w-8 items-center justify-center rounded-full ${tx.type === "in" ? "bg-green-500/10" : "bg-destructive/10"}`}>

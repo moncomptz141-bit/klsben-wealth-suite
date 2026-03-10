@@ -20,9 +20,24 @@ const Transfers = () => {
     setSending(true);
 
     try {
+      // Save transaction to database
+      const { error: insertError } = await supabase.from("transactions").insert({
+        beneficiary: form.beneficiary,
+        amount: Number(form.amount),
+        type: "out",
+        label: `Virement - ${form.beneficiary}`,
+        date: new Date().toISOString().split("T")[0],
+      } as any);
+
+      if (insertError) {
+        console.error("Insert error:", insertError);
+        toast.error("Erreur lors de l'enregistrement de la transaction.");
+        return;
+      }
+
       // Send confirmation email if email is provided
       if (form.email) {
-        const { data, error } = await supabase.functions.invoke("send-transfer-email", {
+        const { error } = await supabase.functions.invoke("send-transfer-email", {
           body: {
             beneficiary: form.beneficiary,
             amount: form.amount,
