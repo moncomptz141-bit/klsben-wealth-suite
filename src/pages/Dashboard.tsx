@@ -1,45 +1,80 @@
 import { useEffect, useState } from "react";
-import { TrendingUp, ArrowUpRight, ArrowDownRight, Wallet, ArrowUp, ArrowDown } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import {
+  TrendingUp, ArrowUpRight, ArrowDownRight,
+  ArrowUp, ArrowDown, CreditCard, PiggyBank, BarChart3,
+  ChevronRight,
+} from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, Tooltip,
+  ResponsiveContainer, CartesianGrid,
+} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 
-const INITIAL_BALANCE = 1713800;
+const INITIAL_BALANCE = 1_713_800;
 
 const performanceData = [
-  { month: "Jan", value: 1580000 },
-  { month: "Fév", value: 1610000 },
-  { month: "Mar", value: 1595000 },
-  { month: "Avr", value: 1640000 },
-  { month: "Mai", value: 1620000 },
-  { month: "Jun", value: 1660000 },
-  { month: "Jul", value: 1685000 },
-  { month: "Aoû", value: 1670000 },
-  { month: "Sep", value: 1700000 },
-  { month: "Oct", value: 1695000 },
-  { month: "Nov", value: 1710000 },
-  { month: "Déc", value: 1713800 },
+  { month: "Jan", value: 1_580_000 },
+  { month: "Fév", value: 1_610_000 },
+  { month: "Mar", value: 1_595_000 },
+  { month: "Avr", value: 1_640_000 },
+  { month: "Mai", value: 1_620_000 },
+  { month: "Jun", value: 1_660_000 },
+  { month: "Jul", value: 1_685_000 },
+  { month: "Aoû", value: 1_670_000 },
+  { month: "Sep", value: 1_700_000 },
+  { month: "Oct", value: 1_695_000 },
+  { month: "Nov", value: 1_710_000 },
+  { month: "Déc", value: 1_713_800 },
+];
+
+const accounts = [
+  {
+    label: "Compte Courant",
+    number: "•••• 4821",
+    balance: 24_350,
+    change: "+1 240 €",
+    positive: true,
+    icon: CreditCard,
+    color: "#002E7D",
+  },
+  {
+    label: "Livret A",
+    number: "•••• 7203",
+    balance: 22_950,
+    change: "+3,0 %",
+    positive: true,
+    icon: PiggyBank,
+    color: "#0047BA",
+  },
+  {
+    label: "PEA — Portefeuille",
+    number: "•••• 9514",
+    balance: 1_666_500,
+    change: "+7,84 %",
+    positive: true,
+    icon: BarChart3,
+    color: "#0062D6",
+  },
 ];
 
 const allocations = [
-  { label: "Actions", pct: 42, color: "bg-accent" },
-  { label: "Obligations", pct: 28, color: "bg-primary" },
-  { label: "Immobilier", pct: 18, color: "bg-chart-blue-light" },
-  { label: "Liquidités", pct: 12, color: "bg-muted-foreground" },
+  { label: "Actions",      pct: 42, color: "#FFD200" },
+  { label: "Obligations",  pct: 28, color: "#002E7D" },
+  { label: "Immobilier",   pct: 18, color: "#0062D6" },
+  { label: "Liquidités",   pct: 12, color: "#B0C4DE" },
 ];
 
 const staticTransactions = [
-  { date: "25/07/2024", label: "Dividendes trimestriels - Amundi ETF MSCI World", amount: 3850, type: "in" },
-  { date: "18/07/2024", label: "Loyer net perçu - SCI Terralia Lyon T3", amount: 4200, type: "in" },
-  { date: "10/07/2024", label: "Frais de gestion annuels - ICI Gestion Privée", amount: -4280, type: "out" },
-  { date: "01/07/2024", label: "Coupons obligataires - Tikehau Capital 4.2% 2028", amount: 2940, type: "in" },
-  { date: "24/06/2024", label: "Souscription SCPI Épargne Pierre - Atland Voisin", amount: -25000, type: "out" },
-  { date: "15/06/2024", label: "Versement programmé - Assurance Vie Cardif", amount: -5000, type: "out" },
-  { date: "07/06/2024", label: "Dividendes - Air Liquide SA (50 actions)", amount: 1580, type: "in" },
-  { date: "31/05/2024", label: "Intérêts Livret A - Banque Palatine", amount: 890, type: "in" },
-  { date: "20/05/2024", label: "Arbitrage PEA - Achat Schneider Electric", amount: -12400, type: "out" },
-  { date: "10/05/2024", label: "Loyer net perçu - SCI Terralia Lyon T2", amount: 4200, type: "in" },
-  { date: "02/05/2024", label: "Cotisation prévoyance - Generali Patrimoine", amount: -1650, type: "out" },
-  { date: "25/04/2024", label: "Plus-value réalisée - Vente Dassault Systèmes", amount: 8750, type: "in" },
+  { date: "25/07/2024", label: "Dividendes trimestriels — Amundi ETF MSCI World", amount: 3_850,   type: "in" },
+  { date: "18/07/2024", label: "Loyer net perçu — SCI Terralia Lyon T3",           amount: 4_200,   type: "in" },
+  { date: "10/07/2024", label: "Frais de gestion annuels — LCL Gestion Privée",    amount: -4_280,  type: "out" },
+  { date: "01/07/2024", label: "Coupons obligataires — Tikehau Capital 4.2% 2028", amount: 2_940,   type: "in" },
+  { date: "24/06/2024", label: "Souscription SCPI Épargne Pierre — Atland Voisin", amount: -25_000, type: "out" },
+  { date: "15/06/2024", label: "Versement programmé — Assurance Vie Cardif",        amount: -5_000,  type: "out" },
+  { date: "07/06/2024", label: "Dividendes — Air Liquide SA (50 actions)",          amount: 1_580,   type: "in" },
+  { date: "31/05/2024", label: "Intérêts Livret A — Banque LCL",                   amount: 890,     type: "in" },
+  { date: "20/05/2024", label: "Arbitrage PEA — Achat Schneider Electric",          amount: -12_400, type: "out" },
+  { date: "25/04/2024", label: "Plus-value réalisée — Vente Dassault Systèmes",     amount: 8_750,   type: "in" },
 ];
 
 interface Transaction {
@@ -50,14 +85,30 @@ interface Transaction {
 }
 
 const formatCurrency = (v: number) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+  new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(v);
+
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="lcl-card px-4 py-3 text-sm">
+      <p className="font-semibold text-foreground mb-1">{label}</p>
+      <p style={{ color: "#002E7D" }} className="font-bold text-base">
+        {formatCurrency(payload[0].value)}
+      </p>
+    </div>
+  );
+};
 
 const Dashboard = () => {
   const [dbTransactions, setDbTransactions] = useState<Transaction[]>([]);
   const [balance, setBalance] = useState(INITIAL_BALANCE);
 
   useEffect(() => {
-    const fetchTransactions = async () => {
+    const fetch = async () => {
       const { data, error } = await supabase
         .from("transactions")
         .select("*")
@@ -66,31 +117,28 @@ const Dashboard = () => {
       if (!error && data) {
         const mapped: Transaction[] = data.map((tx: any) => ({
           date: new Date(tx.date).toLocaleDateString("fr-FR"),
-          label: tx.label || `Virement - ${tx.beneficiary}`,
+          label: tx.label || `Virement — ${tx.beneficiary}`,
           amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
           type: tx.type,
         }));
         setDbTransactions(mapped);
-
-        // Compute balance: initial balance + sum of all DB transactions
-        const totalDelta = data.reduce((sum: number, tx: any) => {
-          const amt = Number(tx.amount);
-          return sum + (tx.type === "out" ? -Math.abs(amt) : Math.abs(amt));
+        const delta = data.reduce((sum: number, tx: any) => {
+          const a = Number(tx.amount);
+          return sum + (tx.type === "out" ? -Math.abs(a) : Math.abs(a));
         }, 0);
-        setBalance(INITIAL_BALANCE + totalDelta);
+        setBalance(INITIAL_BALANCE + delta);
       }
     };
 
-    fetchTransactions();
+    fetch();
 
-    // Subscribe to realtime changes
     const channel = supabase
       .channel("transactions-changes")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "transactions" }, (payload) => {
         const tx = payload.new as any;
         const mapped: Transaction = {
           date: new Date(tx.date).toLocaleDateString("fr-FR"),
-          label: tx.label || `Virement - ${tx.beneficiary}`,
+          label: tx.label || `Virement — ${tx.beneficiary}`,
           amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
           type: tx.type,
         };
@@ -99,123 +147,210 @@ const Dashboard = () => {
       })
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, []);
 
   const allTransactions = [...dbTransactions, ...staticTransactions];
-  const rendement = balance - INITIAL_BALANCE + 134200;
+  const rendement = balance - INITIAL_BALANCE + 134_200;
   const rendementPct = ((rendement / INITIAL_BALANCE) * 100).toFixed(2);
 
   return (
     <div className="animate-fade-in space-y-8">
+
+      {/* ── Greeting ── */}
       <div>
-        <p className="text-sm text-muted-foreground">Bienvenue sur votre espace</p>
-        <h2 className="mt-1 text-3xl font-bold text-foreground">Moretti Kammer Thomas</h2>
+        <p className="text-sm text-muted-foreground font-medium">Bonjour,</p>
+        <h2 className="mt-0.5 text-2xl font-bold text-foreground">Moretti Kammer Thomas</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        </p>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="glass-card rounded-xl p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Solde total</p>
-            <Wallet className="h-4 w-4 text-primary" />
-          </div>
-          <p className="mt-2 text-2xl font-bold gold-text">{formatCurrency(balance)}</p>
-          <p className={`mt-1 flex items-center gap-1 text-xs ${balance >= INITIAL_BALANCE ? "text-green-400" : "text-destructive"}`}>
-            {balance >= INITIAL_BALANCE ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-            {rendementPct}% cette année
-          </p>
+      {/* ── Mes Comptes ── */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-foreground">Mes Comptes</h3>
+          <button className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            Voir tout <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
-        <div className="glass-card rounded-xl p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Rendement annuel</p>
-            <TrendingUp className="h-4 w-4 text-accent" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">{rendement >= 0 ? "+" : ""}{formatCurrency(rendement)}</p>
-          <p className={`mt-1 flex items-center gap-1 text-xs ${rendement >= 0 ? "text-green-400" : "text-destructive"}`}>
-            {rendement >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-            {rendementPct}%
-          </p>
-        </div>
-        <div className="glass-card rounded-xl p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Volatilité</p>
-            <ArrowDownRight className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <p className="mt-2 text-2xl font-bold text-foreground">4.2%</p>
-          <p className="mt-1 text-xs text-muted-foreground">Risque modéré</p>
-        </div>
-      </div>
-
-      {/* Performance Chart */}
-      <div className="glass-card rounded-xl p-6">
-        <h3 className="mb-4 text-lg font-semibold text-foreground">Performance du portefeuille</h3>
-        <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={performanceData}>
-              <defs>
-                <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="hsl(210, 70%, 50%)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="hsl(210, 70%, 50%)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="hsl(220, 15%, 18%)" strokeDasharray="3 3" />
-              <XAxis dataKey="month" tick={{ fill: "hsl(220, 10%, 50%)", fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: "hsl(220, 10%, 50%)", fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
-              <Tooltip
-                contentStyle={{ background: "hsl(220, 18%, 10%)", border: "1px solid hsl(220, 15%, 18%)", borderRadius: 8, color: "hsl(40, 20%, 92%)" }}
-                formatter={(value: number) => [formatCurrency(value), "Valeur"]}
-              />
-              <Area type="monotone" dataKey="value" stroke="hsl(210, 70%, 50%)" strokeWidth={2} fill="url(#blueGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Allocation */}
-      <div className="glass-card rounded-xl p-6">
-        <h3 className="mb-4 text-lg font-semibold text-foreground">Allocation des actifs</h3>
-        <div className="space-y-3">
-          {allocations.map((a) => (
-            <div key={a.label} className="flex items-center gap-3">
-              <span className="w-24 text-sm text-muted-foreground">{a.label}</span>
-              <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
-                <div className={`h-full rounded-full ${a.color} transition-all`} style={{ width: `${a.pct}%` }} />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {accounts.map((acc) => (
+            <div key={acc.label} className="lcl-card-hover p-5 cursor-pointer">
+              <div className="flex items-start justify-between mb-4">
+                <div
+                  className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: `${acc.color}15` }}
+                >
+                  <acc.icon className="h-5 w-5" style={{ color: acc.color }} />
+                </div>
+                <span
+                  className={`flex items-center gap-0.5 text-xs font-semibold px-2 py-1 rounded-full ${
+                    acc.positive
+                      ? "bg-green-50 text-green-600"
+                      : "bg-red-50 text-red-500"
+                  }`}
+                >
+                  {acc.positive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                  {acc.change}
+                </span>
               </div>
-              <span className="w-10 text-right text-sm font-medium text-foreground">{a.pct}%</span>
+              <p className="text-xs text-muted-foreground mb-1">{acc.label}</p>
+              <p className="text-xs text-muted-foreground/60 mb-2">{acc.number}</p>
+              <p className="text-xl font-bold text-foreground">{formatCurrency(acc.balance)}</p>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Transaction History */}
-      <div className="glass-card rounded-xl p-6">
-        <h3 className="mb-4 text-lg font-semibold text-foreground">Dernières transactions</h3>
+      {/* ── KPI Summary ── */}
+      <section className="grid gap-4 sm:grid-cols-3">
+        <div className="lcl-card p-5" style={{ borderLeft: "4px solid #002E7D" }}>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            Patrimoine total
+          </p>
+          <p className="text-2xl font-bold" style={{ color: "#002E7D" }}>
+            {formatCurrency(balance)}
+          </p>
+          <p className={`mt-1.5 flex items-center gap-1 text-xs font-medium ${
+            balance >= INITIAL_BALANCE ? "text-green-600" : "text-red-500"
+          }`}>
+            {balance >= INITIAL_BALANCE
+              ? <ArrowUpRight className="h-3.5 w-3.5" />
+              : <ArrowDownRight className="h-3.5 w-3.5" />}
+            {rendementPct}% cette année
+          </p>
+        </div>
+
+        <div className="lcl-card p-5" style={{ borderLeft: "4px solid #FFD200" }}>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            Rendement annuel
+          </p>
+          <p className="text-2xl font-bold text-foreground">
+            {rendement >= 0 ? "+" : ""}{formatCurrency(rendement)}
+          </p>
+          <p className={`mt-1.5 flex items-center gap-1 text-xs font-medium ${
+            rendement >= 0 ? "text-green-600" : "text-red-500"
+          }`}>
+            <TrendingUp className="h-3.5 w-3.5" />
+            {rendementPct}% / an
+          </p>
+        </div>
+
+        <div className="lcl-card p-5" style={{ borderLeft: "4px solid #0062D6" }}>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            Volatilité
+          </p>
+          <p className="text-2xl font-bold text-foreground">4,2 %</p>
+          <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            Risque modéré — Profil équilibré
+          </p>
+        </div>
+      </section>
+
+      {/* ── Performance Chart ── */}
+      <section className="lcl-card p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-base font-semibold text-foreground">Performance du portefeuille</h3>
+          <span className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+            Janvier – Décembre 2024
+          </span>
+        </div>
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={performanceData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="lcl-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stopColor="#002E7D" stopOpacity={0.15} />
+                  <stop offset="100%" stopColor="#002E7D" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="#E8EDF5" strokeDasharray="4 4" vertical={false} />
+              <XAxis
+                dataKey="month"
+                tick={{ fill: "#8898AA", fontSize: 11, fontFamily: "Inter" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: "#8898AA", fontSize: 11, fontFamily: "Inter" }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M€`}
+                width={55}
+              />
+              <Tooltip content={<CustomTooltip />} />
+              <Area
+                type="monotone"
+                dataKey="value"
+                stroke="#002E7D"
+                strokeWidth={2.5}
+                fill="url(#lcl-grad)"
+                dot={false}
+                activeDot={{ r: 5, fill: "#002E7D", strokeWidth: 0 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      {/* ── Allocation ── */}
+      <section className="lcl-card p-6">
+        <h3 className="text-base font-semibold text-foreground mb-5">Allocation des actifs</h3>
+        <div className="space-y-4">
+          {allocations.map((a) => (
+            <div key={a.label} className="flex items-center gap-4">
+              <span className="w-24 text-sm text-muted-foreground">{a.label}</span>
+              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{ width: `${a.pct}%`, backgroundColor: a.color }}
+                />
+              </div>
+              <span className="w-10 text-right text-sm font-semibold text-foreground">{a.pct}%</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Transactions ── */}
+      <section className="lcl-card overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-border">
+          <h3 className="text-base font-semibold text-foreground">Dernières opérations</h3>
+          <button className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            Historique complet <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
         <div className="divide-y divide-border">
-          {allTransactions.map((tx, i) => (
-            <div key={i} className="flex items-center justify-between py-3">
-              <div className="flex items-center gap-3">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-full ${tx.type === "in" ? "bg-green-500/10" : "bg-destructive/10"}`}>
-                  {tx.type === "in" ? (
-                    <ArrowDown className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <ArrowUp className="h-4 w-4 text-destructive" />
-                  )}
+          {allTransactions.slice(0, 10).map((tx, i) => (
+            <div key={i} className="flex items-center justify-between px-6 py-4 hover:bg-muted/40 transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full ${
+                    tx.type === "in" ? "bg-green-50" : "bg-red-50"
+                  }`}
+                >
+                  {tx.type === "in"
+                    ? <ArrowDown className="h-4 w-4 text-green-600" />
+                    : <ArrowUp   className="h-4 w-4 text-red-500" />}
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">{tx.label}</p>
-                  <p className="text-xs text-muted-foreground">{tx.date}</p>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground truncate">{tx.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{tx.date}</p>
                 </div>
               </div>
-              <span className={`text-sm font-semibold ${tx.type === "in" ? "text-green-500" : "text-destructive"}`}>
+              <span
+                className={`ml-4 flex-shrink-0 text-sm font-bold ${
+                  tx.type === "in" ? "text-green-600" : "text-red-500"
+                }`}
+              >
                 {tx.type === "in" ? "+" : ""}{formatCurrency(tx.amount)}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
+
     </div>
   );
 };
