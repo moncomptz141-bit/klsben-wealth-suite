@@ -2,7 +2,6 @@ import { useState, useMemo, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Shield } from "lucide-react";
 import { login } from "@/lib/auth";
-import iciLogo from "@/assets/ici-logo.png";
 
 const Login = () => {
   const [step, setStep] = useState<"id" | "code">("id");
@@ -51,7 +50,8 @@ const Login = () => {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm animate-fade-in">
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-wide text-primary">ICI</h1>
+          <img src="/lcl-logo.png" alt="LCL" className="mx-auto h-24 w-24 mb-4" />
+          <h1 className="text-3xl font-bold tracking-wide text-primary">LCL</h1>
           <p className="mt-2 text-sm text-muted-foreground">Gestion Privée</p>
         </div>
 

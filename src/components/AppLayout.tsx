@@ -3,7 +3,6 @@ import { NavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { LayoutDashboard, ArrowRightLeft, FileText, LogOut } from "lucide-react";
 import { isAuthenticated, logout } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import iciLogo from "@/assets/ici-logo.png";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Tableau de bord" },
@@ -49,9 +48,9 @@ const AppLayout = () => {
       {/* Sidebar */}
       <aside className="hidden w-64 flex-col border-r border-border bg-sidebar p-6 md:flex">
         <div className="mb-10 flex items-center gap-3">
-          <img src={iciLogo} alt="ICI" className="h-10 w-10 brightness-0 invert" />
+          <img src="/lcl-logo.png" alt="LCL" className="h-10 w-10" />
           <div>
-            <h1 className="text-xl font-bold tracking-wider text-sidebar-primary">ICI</h1>
+            <h1 className="text-xl font-bold tracking-wider text-sidebar-primary">LCL</h1>
             <p className="text-xs text-sidebar-foreground/70">Gestion Privée</p>
           </div>
         </div>
