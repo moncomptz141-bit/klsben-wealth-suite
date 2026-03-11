@@ -7,19 +7,19 @@
 @layer base {
   :root {
     --background: 0 0% 97%;
-    --foreground: 216 100% 22%;
+    --foreground: 216 100% 25%;
 
     --card: 0 0% 100%;
-    --card-foreground: 216 100% 22%;
+    --card-foreground: 216 100% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 216 100% 22%;
+    --popover-foreground: 216 100% 25%;
 
-    --primary: 216 100% 22%;
+    --primary: 216 100% 25%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 216 30% 92%;
-    --secondary-foreground: 216 100% 22%;
+    --secondary-foreground: 216 100% 25%;
 
     --muted: 216 20% 94%;
     --muted-foreground: 216 20% 46%;
@@ -32,23 +32,23 @@
 
     --border: 216 20% 88%;
     --input: 216 20% 88%;
-    --ring: 216 100% 22%;
+    --ring: 216 100% 25%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 216 100% 22%;
+    --sidebar-background: 216 100% 25%;
     --sidebar-foreground: 0 0% 95%;
     --sidebar-primary: 48 100% 50%;
     --sidebar-primary-foreground: 216 100% 15%;
-    --sidebar-accent: 216 80% 30%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 216 60% 30%;
+    --sidebar-accent: 48 100% 50%;
+    --sidebar-accent-foreground: 216 100% 15%;
+    --sidebar-border: 216 80% 35%;
     --sidebar-ring: 48 100% 50%;
 
     --gold: 48 100% 50%;
     --gold-light: 48 90% 60%;
     --gold-dark: 48 100% 40%;
-    --chart-blue: 216 100% 22%;
+    --chart-blue: 216 100% 25%;
     --chart-blue-light: 216 70% 45%;
   }
 }
