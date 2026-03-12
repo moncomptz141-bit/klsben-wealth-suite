@@ -11,6 +11,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import Transfers from "./pages/Transfers";
 import Documents from "./pages/Documents";
+import Verify from "./pages/Verify";
 import Assistance from "./pages/Assistance";
 import AppLayout from "./components/AppLayout";
 import NotFound from "./pages/NotFound";
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/signup"          element={<AuthSignup />}     />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password"  element={<ResetPassword />}  />
+          <Route path="/verify"          element={<Verify />}         />
 
           {/* ── Authenticated ── */}
           <Route element={<AppLayout />}>

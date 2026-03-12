@@ -1,0 +1,124 @@
+Améliorer complètement le système d'inscription pour créer un processus réaliste avec frontend et backend.
+
+1. Créer un formulaire d'inscription en plusieurs étapes avec une barre de progression.
+
+Étape 1 : Informations personnelles
+- Nom complet
+- Date de naissance
+- Email
+- Numéro de téléphone
+
+Étape 2 : Adresse
+- Adresse postale
+- Ville
+- Code postal
+- Pays
+
+Étape 3 : Vérification d'identité
+Ajouter un système d'upload de documents :
+- Télécharger une pièce d'identité
+- Télécharger un justificatif de domicile
+
+Les fichiers doivent être enregistrés côté backend dans un dossier :
+
+/uploads
+
+Après upload afficher :
+"✓ Document téléchargé"
+
+Étape 4 : Sécurité du compte
+- Mot de passe
+- Confirmer le mot de passe
+- Code PIN (4 ou 6 chiffres)
+
+Ajouter un indicateur de force du mot de passe :
+faible / moyen / fort.
+
+2. Backend utilisateur
+
+Créer un modèle utilisateur avec les champs suivants :
+
+- id
+- nom
+- email
+- téléphone
+- adresse
+- mot_de_passe_hash
+- code_pin
+- identifiant_client
+- date_inscription
+- statut_compte
+- documents_upload
+
+Le mot de passe doit être stocké avec un hash sécurisé.
+
+3. Génération automatique d'identifiant client
+
+Lors de l'inscription générer automatiquement un identifiant unique :
+
+exemple :
+CL-483920
+
+Cet identifiant sera utilisé pour la connexion rapide avec PIN.
+
+4. Vérification par email (OTP)
+
+Après inscription :
+
+- générer un code OTP à 6 chiffres
+- enregistrer ce code temporairement
+- envoyer ce code par email via le service email déjà présent dans le projet.
+
+Email envoyé depuis :
+
+verification@ton-domaine.com
+
+Contenu de l'email :
+
+"Votre code de vérification est : XXXXX
+Ce code expire dans 2 minutes."
+
+Créer une page :
+
+/verify
+
+avec un champ pour entrer le code.
+
+Ajouter :
+- bouton "Renvoyer le code"
+- minuterie 2 minutes.
+
+5. Activation du compte
+
+Si le code est correct :
+
+- changer statut_compte en "actif"
+- rediriger vers le dashboard.
+
+Si le code est incorrect :
+
+afficher :
+
+"Code de vérification invalide"
+
+6. Conditions légales
+
+Ajouter deux cases obligatoires :
+
+☑ J'accepte les conditions d'utilisation  
+☑ J'accepte la politique de confidentialité
+
+7. Design
+
+- interface moderne
+- cartes arrondies
+- animations légères
+- responsive mobile
+- cohérent avec le dashboard existant.
+
+8. Message final
+
+Après validation afficher :
+
+"Compte créé avec succès.
+Votre profil est en cours de vérification."
