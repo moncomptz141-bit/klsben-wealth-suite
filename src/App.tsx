@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import AuthLogin from "./pages/AuthLogin";
 import AuthSignup from "./pages/AuthSignup";
@@ -22,17 +23,22 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/auth" element={<AuthLogin />} />
-          <Route path="/signup" element={<AuthSignup />} />
+          {/* ── Public ── */}
+          <Route path="/"                element={<Landing />}        />
+          <Route path="/login"           element={<Login />}          />
+          <Route path="/auth"            element={<AuthLogin />}      />
+          <Route path="/signup"          element={<AuthSignup />}     />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/reset-password"  element={<ResetPassword />}  />
+
+          {/* ── Authenticated ── */}
           <Route element={<AppLayout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/transfers" element={<Transfers />} />
-            <Route path="/documents" element={<Documents />} />
+            <Route path="/dashboard"  element={<Dashboard />}  />
+            <Route path="/transfers"  element={<Transfers />}  />
+            <Route path="/documents"  element={<Documents />}  />
             <Route path="/assistance" element={<Assistance />} />
           </Route>
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

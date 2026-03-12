@@ -68,7 +68,7 @@ const AppLayout = () => {
   }, [navigate]);
 
   if (supabaseUser === null && !sessionAuth) return null;
-  if (!sessionAuth && !supabaseUser) return <Navigate to="/" replace />;
+  if (!sessionAuth && !supabaseUser) return <Navigate to="/login" replace />;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
