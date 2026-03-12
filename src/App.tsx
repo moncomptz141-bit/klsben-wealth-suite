@@ -10,6 +10,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import Transfers from "./pages/Transfers";
 import Documents from "./pages/Documents";
+import Assistance from "./pages/Assistance";
 import AppLayout from "./components/AppLayout";
 import NotFound from "./pages/NotFound";
 
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/transfers" element={<Transfers />} />
             <Route path="/documents" element={<Documents />} />
+            <Route path="/assistance" element={<Assistance />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
