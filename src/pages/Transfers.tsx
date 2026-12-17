@@ -3,24 +3,34 @@ import { Send, CheckCircle, Loader2, ArrowRight, Building2 } from "lucide-react"
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { detectBank } from "@/lib/detectBank";
+import { getCurrentAccount } from "@/lib/auth";
+import { addLocalTransaction, getLocalDelta } from "@/lib/localTransactions";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const IBAN_REGEX  = /^[A-Z]{2}\d{2}[\s]?[\dA-Z]{4}([\s]?[\dA-Z]{4}){2,7}([\s]?[\dA-Z]{1,4})?$/;
 
 const Transfers = () => {
+  const currentAccount = getCurrentAccount();
+  const [localDelta, setLocalDelta] = useState(() => getLocalDelta(currentAccount.id));
+  const availableBalance = currentAccount.initialBalance + localDelta;
+
   const [form, setForm] = useState({
-    beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "",
+    beneficiary: "", iban: "", amount: "", email: "", senderName: currentAccount.fullName, motif: "",
   });
   const [submitted,    setSubmitted]    = useState(false);
   const [sending,      setSending]      = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [ibanTouched,  setIbanTouched]  = useState(false);
 
+  const amountNum = Number(form.amount);
+  const amountValid = !!form.amount && Number.isFinite(amountNum) && amountNum > 0 && amountNum <= availableBalance;
+  const insufficientBalance = !!form.amount && Number.isFinite(amountNum) && amountNum > availableBalance;
+
   const emailError = emailTouched && form.email.length > 0 && !EMAIL_REGEX.test(form.email);
   const emailValid = EMAIL_REGEX.test(form.email);
   const ibanError  = ibanTouched  && form.iban.length  > 0 && !IBAN_REGEX.test(form.iban.toUpperCase());
   const ibanValid  = IBAN_REGEX.test(form.iban.toUpperCase());
-  const formValid  = !!form.beneficiary && ibanValid && !!form.amount && emailValid;
+  const formValid  = !!form.beneficiary && ibanValid && amountValid && emailValid;
 
   // Live bank detection
   const detectedBank = useMemo(() => detectBank(form.iban), [form.iban]);
@@ -31,42 +41,63 @@ const Transfers = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (insufficientBalance) {
+      toast.error("Solde insuffisant pour effectuer ce virement.");
+      return;
+    }
     if (!formValid) { toast.error("Veuillez remplir tous les champs correctement."); return; }
     setSending(true);
     try {
-      // 1. Enregistrer la transaction
-      const { error: insertError } = await supabase.from("transactions").insert({
-        beneficiary: form.beneficiary,
-        amount: Number(form.amount),
-        type: "out",
-        label: form.motif || `Virement — ${form.beneficiary}`,
-        date: new Date().toISOString().split("T")[0],
-      } as any);
+      const todayIso = new Date().toISOString().split("T")[0];
+      const txLabel = form.motif || `Virement — ${form.beneficiary}`;
 
-      if (insertError) {
-        toast.error("Erreur lors de l'enregistrement de la transaction.");
-        return;
+      // 1. Débiter et enregistrer immédiatement en local (fonctionne même hors-ligne)
+      addLocalTransaction(currentAccount.id, {
+        date: todayIso,
+        label: txLabel,
+        beneficiary: form.beneficiary,
+        amount: amountNum,
+        type: "out",
+        iban: form.iban,
+      });
+      setLocalDelta(getLocalDelta(currentAccount.id));
+
+      // 2. Synchronisation optionnelle avec Supabase (sans bloquer le débit local)
+      try {
+        await supabase.from("transactions").insert({
+          beneficiary: form.beneficiary,
+          amount: amountNum,
+          type: "out",
+          label: txLabel,
+          date: todayIso,
+        } as any);
+      } catch {
+        // Ignorer en mode hors-ligne / local
       }
 
-      // 2. Envoyer l'email de notification via Supabase Edge Function
+      // 3. Envoyer l'email de notification via Supabase Edge Function
       if (form.email) {
-        const { error } = await supabase.functions.invoke("send-transfer-email", {
-          body: {
-            beneficiary:    form.beneficiary,
-            amount:         form.amount,
-            iban:           form.iban,
-            recipientEmail: form.email,
-            senderName:     form.senderName,
-            motif:          form.motif,
-          },
-        });
-        if (error) {
-          toast.warning("Virement enregistré, mais l'email de confirmation n'a pas pu être envoyé.");
-        } else {
-          toast.success(`Virement initié · Email envoyé depuis ${detectedBank.senderEmail}`);
+        try {
+          const { error } = await supabase.functions.invoke("send-transfer-email", {
+            body: {
+              beneficiary:    form.beneficiary,
+              amount:         form.amount,
+              iban:           form.iban,
+              recipientEmail: form.email,
+              senderName:     form.senderName,
+              motif:          form.motif,
+            },
+          });
+          if (error) {
+            toast.success("Virement effectué et débité de votre compte (email non envoyé en local).");
+          } else {
+            toast.success(`Virement débité · Email envoyé depuis ${detectedBank.senderEmail}`);
+          }
+        } catch {
+          toast.success("Virement effectué et débité de votre compte.");
         }
       } else {
-        toast.success("Demande de virement enregistrée.");
+        toast.success("Virement effectué et débité de votre compte.");
       }
 
       setSubmitted(true);
@@ -79,7 +110,7 @@ const Transfers = () => {
 
   const resetForm = () => {
     setSubmitted(false);
-    setForm({ beneficiary: "", iban: "", amount: "", email: "", senderName: "", motif: "" });
+    setForm({ beneficiary: "", iban: "", amount: "", email: "", senderName: currentAccount.fullName, motif: "" });
     setEmailTouched(false);
     setIbanTouched(false);
   };
@@ -192,7 +223,15 @@ const Transfers = () => {
 
           {/* Montant */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-foreground">Montant (€)</label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-sm font-medium text-foreground">Montant (€)</label>
+              <span className="text-xs text-muted-foreground">
+                Solde disponible :{" "}
+                <strong className="text-foreground">
+                  {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 }).format(availableBalance)}
+                </strong>
+              </span>
+            </div>
             <input
               type="number"
               value={form.amount}
@@ -200,8 +239,17 @@ const Transfers = () => {
               placeholder="0,00"
               min="0.01"
               step="0.01"
-              className="w-full rounded-lg border border-border bg-white px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:border-primary focus:ring-primary/10 transition-all"
+              className={`w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 transition-all ${
+                insufficientBalance
+                  ? "border-red-400 focus:ring-red-100"
+                  : "border-border focus:border-primary focus:ring-primary/10"
+              }`}
             />
+            {insufficientBalance && (
+              <p className="mt-1 text-xs text-red-500">
+                Le montant dépasse votre solde disponible.
+              </p>
+            )}
           </div>
 
           {/* Nom expéditeur */}

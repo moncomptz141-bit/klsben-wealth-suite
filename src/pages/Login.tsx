@@ -1,12 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, CreditCard, KeyRound, AlertCircle, Loader2 } from "lucide-react";
-import { login } from "@/lib/auth";
+import { login, authenticateLocalEmail, findLocalByClientId, type LocalAccount } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-
-// ── PIN credentials (existing system) ────────────────────────────────────
-const VALID_CLIENT_ID = "8451617771";
-const VALID_PIN       = "2024";
 
 // ── Tab type ──────────────────────────────────────────────────────────────
 type Method = "email" | "pin";
@@ -74,11 +70,12 @@ const Login = () => {
   const [emailLoading, setEmailLoading] = useState(false);
 
   // ── PIN method state ──
-  const [pinStep,    setPinStep]    = useState<"id" | "code">("id");
-  const [clientId,   setClientId]   = useState("");
-  const [code,       setCode]       = useState("");
-  const [pinError,   setPinError]   = useState(false);
-  const [pinShaking, setPinShaking] = useState(false);
+  const [pinStep,       setPinStep]       = useState<"id" | "code">("id");
+  const [clientId,      setClientId]      = useState("");
+  const [matchedAccount, setMatchedAccount] = useState<LocalAccount | null>(null);
+  const [code,          setCode]          = useState("");
+  const [pinError,      setPinError]      = useState(false);
+  const [pinShaking,    setPinShaking]    = useState(false);
 
   // ── Email login ──────────────────────────────────────────────────────────
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -87,6 +84,13 @@ const Login = () => {
     setEmailLoading(true);
 
     try {
+      const localAccount = authenticateLocalEmail(email, password);
+      if (localAccount) {
+        login(localAccount.id);
+        navigate("/dashboard");
+        return;
+      }
+
       const { error } = await supabase.auth.signInWithPassword({ email, password });
 
       if (error) {
@@ -117,8 +121,8 @@ const Login = () => {
     setPinError(false);
 
     if (next.length === 4) {
-      if (next === VALID_PIN) {
-        login();
+      if (matchedAccount && next === matchedAccount.pin) {
+        login(matchedAccount.id);
         setTimeout(() => navigate("/dashboard"), 300);
       } else {
         setPinShaking(true);
@@ -126,12 +130,14 @@ const Login = () => {
         setTimeout(() => { setCode(""); setPinShaking(false); }, 600);
       }
     }
-  }, [code, navigate]);
+  }, [code, matchedAccount, navigate]);
 
   const handleDelete = () => { setCode((c) => c.slice(0, -1)); setPinError(false); };
 
   const handleClientIdConfirm = () => {
-    if (clientId === VALID_CLIENT_ID) {
+    const account = findLocalByClientId(clientId);
+    if (account) {
+      setMatchedAccount(account);
       setPinStep("code");
       setPinError(false);
     } else {
@@ -146,6 +152,7 @@ const Login = () => {
     setPinError(false);
     setCode("");
     setClientId("");
+    setMatchedAccount(null);
     setPinStep("id");
   };
 

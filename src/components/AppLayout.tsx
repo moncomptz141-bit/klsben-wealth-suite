@@ -4,7 +4,7 @@ import {
   LayoutDashboard, ArrowRightLeft, FileText,
   LogOut, Menu, X, HeadphonesIcon, Bell,
 } from "lucide-react";
-import { isAuthenticated, logout } from "@/lib/auth";
+import { isAuthenticated, logout, getCurrentAccount } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 const navItems = [
@@ -27,6 +27,7 @@ const AppLayout = () => {
   const [supabaseUser, setSupabaseUser] = useState<boolean | null>(null);
   const [sidebarOpen, setSidebarOpen]   = useState(false);
   const sessionAuth = isAuthenticated();
+  const currentAccount = getCurrentAccount();
 
   const pageTitle = PAGE_TITLES[location.pathname] ?? "Espace Client";
 
@@ -118,10 +119,10 @@ const AppLayout = () => {
             className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold flex-shrink-0"
             style={{ backgroundColor: "#FFD200", color: "#002E7D" }}
           >
-            MK
+            {currentAccount.initials}
           </div>
           <div className="hidden md:block text-right">
-            <p className="text-sm font-semibold text-foreground leading-none">M. Moretti Kammer</p>
+            <p className="text-sm font-semibold text-foreground leading-none">{currentAccount.shortName}</p>
             <p className="text-xs text-muted-foreground mt-0.5">Gestion Privée</p>
           </div>
         </div>
@@ -180,11 +181,13 @@ const AppLayout = () => {
             className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold"
             style={{ backgroundColor: "#FFD200", color: "#002E7D" }}
           >
-            MK
+            {currentAccount.initials}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">Moretti Kammer Thomas</p>
-            <p className="text-xs text-white/50">Client Gestion Privée</p>
+            <p className="text-sm font-semibold text-white truncate">{currentAccount.fullName}</p>
+            <p className="text-xs text-white/50">
+              {currentAccount.birthDate ? `Née le ${currentAccount.birthDate}` : "Client Gestion Privée"}
+            </p>
           </div>
         </div>
 

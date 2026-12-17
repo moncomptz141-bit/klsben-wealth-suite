@@ -9,10 +9,10 @@ import {
   ResponsiveContainer, CartesianGrid,
 } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
+import { getCurrentAccount } from "@/lib/auth";
+import { getLocalTransactions, getLocalDelta } from "@/lib/localTransactions";
 
-const INITIAL_BALANCE = 1_713_800;
-
-const performanceData = [
+const defaultPerformanceData = [
   { month: "Jan", value: 1_580_000 },
   { month: "Fév", value: 1_610_000 },
   { month: "Mar", value: 1_595_000 },
@@ -27,35 +27,94 @@ const performanceData = [
   { month: "Déc", value: 1_713_800 },
 ];
 
-const accounts = [
-  {
-    label: "Compte Courant",
-    number: "•••• 4821",
-    balance: 24_350,
-    change: "+1 240 €",
-    positive: true,
-    icon: CreditCard,
-    color: "#002E7D",
-  },
-  {
-    label: "Livret A",
-    number: "•••• 7203",
-    balance: 22_950,
-    change: "+3,0 %",
-    positive: true,
-    icon: PiggyBank,
-    color: "#0047BA",
-  },
-  {
-    label: "PEA — Portefeuille",
-    number: "•••• 9514",
-    balance: 1_666_500,
-    change: "+7,84 %",
-    positive: true,
-    icon: BarChart3,
-    color: "#0062D6",
-  },
+const sarahPerformanceData = [
+  { month: "Jan", value: 632_000 },
+  { month: "Fév", value: 638_500 },
+  { month: "Mar", value: 635_000 },
+  { month: "Avr", value: 644_000 },
+  { month: "Mai", value: 641_000 },
+  { month: "Jun", value: 652_000 },
+  { month: "Jul", value: 659_500 },
+  { month: "Aoû", value: 656_000 },
+  { month: "Sep", value: 668_000 },
+  { month: "Oct", value: 665_500 },
+  { month: "Nov", value: 675_000 },
+  { month: "Déc", value: 680_115 },
 ];
+
+const getAccountsForUser = (accountId: string, delta: number) => {
+  const baseAccounts = accountId === "sarah"
+    ? [
+        {
+          label: "Compte Courant",
+          number: "•••• 3194",
+          balance: 18_115,
+          change: "+850 €",
+          positive: true,
+          icon: CreditCard,
+          color: "#002E7D",
+        },
+        {
+          label: "Livret A",
+          number: "•••• 5842",
+          balance: 22_000,
+          change: "+3,0 %",
+          positive: true,
+          icon: PiggyBank,
+          color: "#0047BA",
+        },
+        {
+          label: "PEA — Portefeuille",
+          number: "•••• 9076",
+          balance: 640_000,
+          change: "+7,07 %",
+          positive: true,
+          icon: BarChart3,
+          color: "#0062D6",
+        },
+      ]
+    : [
+        {
+          label: "Compte Courant",
+          number: "•••• 4821",
+          balance: 24_350,
+          change: "+1 240 €",
+          positive: true,
+          icon: CreditCard,
+          color: "#002E7D",
+        },
+        {
+          label: "Livret A",
+          number: "•••• 7203",
+          balance: 22_950,
+          change: "+3,0 %",
+          positive: true,
+          icon: PiggyBank,
+          color: "#0047BA",
+        },
+        {
+          label: "PEA — Portefeuille",
+          number: "•••• 9514",
+          balance: 1_666_500,
+          change: "+7,84 %",
+          positive: true,
+          icon: BarChart3,
+          color: "#0062D6",
+        },
+      ];
+
+  // Appliquer le débit/crédit sur le Compte Courant d'abord, puis sur le PEA si besoin
+  if (delta === 0) return baseAccounts;
+
+  const courant = baseAccounts[0].balance + delta;
+  if (courant >= 0) {
+    baseAccounts[0].balance = courant;
+  } else {
+    baseAccounts[0].balance = 0;
+    baseAccounts[2].balance = Math.max(0, baseAccounts[2].balance + courant);
+  }
+  return baseAccounts;
+};
 
 const allocations = [
   { label: "Actions",      pct: 42, color: "#FFD200" },
@@ -104,10 +163,48 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 const Dashboard = () => {
+  const currentAccount = getCurrentAccount();
+  const INITIAL_BALANCE = currentAccount.initialBalance;
+  const performanceData = currentAccount.id === "sarah" ? sarahPerformanceData : defaultPerformanceData;
+  const baseYield = currentAccount.id === "sarah" ? 48_115 : 134_200;
+
+  const [localTransactions, setLocalTransactions] = useState<Transaction[]>(() =>
+    getLocalTransactions(currentAccount.id).map((tx) => ({
+      date: new Date(tx.date).toLocaleDateString("fr-FR"),
+      label: tx.label || `Virement — ${tx.beneficiary}`,
+      amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
+      type: tx.type,
+    }))
+  );
+  const [localDelta, setLocalDelta] = useState(() => getLocalDelta(currentAccount.id));
   const [dbTransactions, setDbTransactions] = useState<Transaction[]>([]);
-  const [balance, setBalance] = useState(INITIAL_BALANCE);
+  const [dbDelta, setDbDelta] = useState(0);
+
+  const syncLocal = () => {
+    const txs = getLocalTransactions(currentAccount.id).map((tx) => ({
+      date: new Date(tx.date).toLocaleDateString("fr-FR"),
+      label: tx.label || `Virement — ${tx.beneficiary}`,
+      amount: tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount)),
+      type: tx.type,
+    }));
+    setLocalTransactions(txs);
+    setLocalDelta(getLocalDelta(currentAccount.id));
+  };
 
   useEffect(() => {
+    syncLocal();
+    window.addEventListener("ici-transactions-updated", syncLocal);
+    window.addEventListener("storage", syncLocal);
+    return () => {
+      window.removeEventListener("ici-transactions-updated", syncLocal);
+      window.removeEventListener("storage", syncLocal);
+    };
+  }, [currentAccount.id]);
+
+  useEffect(() => {
+    // Pour le compte local Sarah, on garde ses opérations isolées en local
+    if (currentAccount.id === "sarah") return;
+
     const fetch = async () => {
       const { data, error } = await supabase
         .from("transactions")
@@ -126,7 +223,7 @@ const Dashboard = () => {
           const a = Number(tx.amount);
           return sum + (tx.type === "out" ? -Math.abs(a) : Math.abs(a));
         }, 0);
-        setBalance(INITIAL_BALANCE + delta);
+        setDbDelta(delta);
       }
     };
 
@@ -143,15 +240,18 @@ const Dashboard = () => {
           type: tx.type,
         };
         setDbTransactions((prev) => [mapped, ...prev]);
-        setBalance((prev) => prev + (tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount))));
+        setDbDelta((prev) => prev + (tx.type === "out" ? -Math.abs(Number(tx.amount)) : Math.abs(Number(tx.amount))));
       })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [currentAccount.id]);
 
-  const allTransactions = [...dbTransactions, ...staticTransactions];
-  const rendement = balance - INITIAL_BALANCE + 134_200;
+  const totalDelta = localDelta + dbDelta;
+  const balance = INITIAL_BALANCE + totalDelta;
+  const accounts = getAccountsForUser(currentAccount.id, totalDelta);
+  const allTransactions = [...localTransactions, ...dbTransactions, ...staticTransactions];
+  const rendement = balance - INITIAL_BALANCE + baseYield;
   const rendementPct = ((rendement / INITIAL_BALANCE) * 100).toFixed(2);
 
   return (
@@ -160,9 +260,10 @@ const Dashboard = () => {
       {/* ── Greeting ── */}
       <div>
         <p className="text-sm text-muted-foreground font-medium">Bonjour,</p>
-        <h2 className="mt-0.5 text-2xl font-bold text-foreground">Moretti Kammer Thomas</h2>
+        <h2 className="mt-0.5 text-2xl font-bold text-foreground">{currentAccount.fullName}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+          {currentAccount.birthDate ? ` • Née le ${currentAccount.birthDate}` : ""}
         </p>
       </div>
 
